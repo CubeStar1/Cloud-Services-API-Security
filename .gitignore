@@ -1,6 +1,5 @@
 CONTEXT.md
 .env
 venv/
-latex
 node_modules/
 f1.py

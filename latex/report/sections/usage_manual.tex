@@ -1,0 +1,65 @@
+% -------------------------------------------------------------
+% Usage Manual
+% -------------------------------------------------------------
+
+\section{Usage Manual}
+This platform can be used entirely from the web dashboard or, if preferred, via Python/Node scripts. Choose the path that best fits your workflow.
+
+% -------------------------------------------------------------
+\subsection{A. Frontend Workflow}
+The Next.js dashboard (root URL \url{http://localhost:3000}) exposes pages under \texttt{/} that guide you through the pipeline. After starting the dev server with \lstinline|npm run dev|, use these tabs in order:
+
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{Data Collection} – Click \textit{Start Proxy} to launch AnyProxy on port 8001. A live counter shows captured requests. Stop the proxy any time with \textit{Stop}.
+  \item \textbf{Zero-Shot \textrm{(DeBERTa)}} – Press \textit{Run} to label the dataset with the DeBERTa model. Progress bars display status.
+  \item \textbf{Zero-Shot \textrm{(CodeBERT)}} – After DeBERTa finishes, click \textit{Run} here to obtain second-pass labels. The UI automatically merges predictions.
+  \item \textbf{RFC Train} – Select the newly merged CSV and hit \textit{Train}. Validation metrics appear in real-time.
+  \item \textbf{C Code Gen} – Finally, click \textit{Generate}. The optimised \lstinline|generated.c| downloads automatically.
+\end{enumerate}
+Additional pages:
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{Dashboard} – Accuracy charts and confusion matrices.
+  \item \textbf{Files} – Browse raw logs, processed CSVs, and models.
+  \item \textbf{Workflow} – Animated pipeline overview.
+\end{itemize}
+
+% -------------------------------------------------------------
+\subsection{B. Command-Line Workflow}
+The same steps can be reproduced in a terminal. No extra arguments are required beyond file names.
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{Start AnyProxy}
+\begin{lstlisting}[language=bash]
+npm install -g anyproxy           # once
+cd data-collection/manual
+anyproxy --port 8001 --rule general-json-key.js
+\end{lstlisting}
+  \item \textbf{Convert JSON → CSV}
+\begin{lstlisting}[language=bash]
+python frontend/scripts/csv-creation.py   # outputs data/logs/csv/*.csv
+\end{lstlisting}
+  \item \textbf{DeBERTa Inference}
+\begin{lstlisting}[language=bash]
+python zsl/deberta/inference.py
+\end{lstlisting}
+  \item \textbf{CodeBERT Inference}
+\begin{lstlisting}[language=bash]
+python zsl/codebert/inference.py
+\end{lstlisting}
+  \item \textbf{Train Random Forest}
+\begin{lstlisting}[language=bash]
+python frontend/scripts/rfc/train.py zsl_combined.csv
+\end{lstlisting}
+  \item \textbf{Generate C Code}
+\begin{lstlisting}[language=bash]
+python frontend/scripts/rfc/rfc-codegen.py
+\end{lstlisting}
+\end{enumerate}
+
+% -------------------------------------------------------------
+\subsection*{Troubleshooting}
+\begin{itemize}[leftmargin=2em]
+  \item Import the AnyProxy root certificate (\url{http://localhost:8001}) for HTTPS traffic.
+  \item If GPU memory is limited, reduce batch size constants inside \verb|zsl/*/inference.py|.
+  \item A \textit{Retrain} banner appears in the UI when model drift is detected.
+\end{itemize}
+% -------------------------------------------------------------

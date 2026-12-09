@@ -1,0 +1,37 @@
+% -------------------------------------------------------------
+% Repository Structure
+% -------------------------------------------------------------
+
+\section{Repository Structure}
+A high‐level directory layout is shown in Listing~\ref{lst:structure}.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,frame=single,caption={Project root directory},label={lst:structure}]
+Cloud-Services-API-Security/
+├── data/
+│   ├── labelled/
+│   ├── logs/
+│   └── output/
+│       ├── codebert/
+│       ├── deberta/
+│       └── rfc/
+│           ├── codegen/
+│           ├── models/
+│           └── predictions/
+├── data-collection/
+│   ├── agent/
+│   └── manual/
+├── zsl/                     # Zero-shot learning models
+│   ├── deberta/
+│   └── codebert/
+├── frontend/                # Next.js dashboard (app/)
+├── rfc/                     # Random Forest training & helpers
+├── latex/                   # Report source
+└── README.md
+├── data-collection/         # Traffic capture components
+│   ├── agent/               # Automated collection
+│   └── manual/              # AnyProxy scripts
+├── labelling/               # GPT-based initial labelling
+├── zsl/                     # Zero-shot learning (CodeBERT & DeBERTa)
+├── rfc/                     # Random Forest training & C generation
+├── frontend/                # Next.js dashboard
+└── latex/                   # This report
+\end{lstlisting}

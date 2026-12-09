@@ -1,0 +1,37 @@
+% -------------------------------------------------------------
+% Component Details
+% -------------------------------------------------------------
+
+\section{Component Details}\label{sec:component_details}
+\subsection{Data Collection}
+Traffic is captured via \textbf{AnyProxy}. Two modes are supported:
+\begin{description}[leftmargin=2em]
+  \item[Automated] A headless agent automatically exercises cloud APIs.
+  \item[Manual] Developers may route their browsers through AnyProxy to record sessions.
+\end{description}
+Captured JSON logs are transformed into CSV features containing host headers, URL paths, HTTP methods, and content types.
+
+\subsection{Zero-Shot Labelling Pipeline (ZSL)}
+Raw CSVs are passed to two transformer models:
+\begin{description}[leftmargin=2em]
+  \item[DeBERTa] Natural-language model (folder \texttt{zsl/deberta/}) that interprets HTTP headers, paths, and parameters.
+  \item[CodeBERT] Joint code–text model (folder \texttt{zsl/codebert/}) that recognises API verbs and resource names.
+\end{description}
+Each model outputs class probabilities for \textit{service} and \textit{activity}. The pipeline merges them by highest confidence, producing a labelled CSV saved to \texttt{data/labelled/zsl\_combined.csv}. This fully automated process removes manual annotation overhead while maintaining high accuracy.
+
+\subsection{Random Forest Classifier}
+A scikit-learn Random Forest is trained on features and predictions from BERT models. The resulting model is translated to portable C code using a custom generator.
+
+\subsection{Frontend Dashboard}
+Built with Next.js \& Tailwind CSS, the web UI offers:
+\begin{itemize}[noitemsep]
+  \item Interactive metrics and confusion matrices.
+  \item File browser for captured traffic.
+  \item Visual workflow animation (Figure~\ref{fig:dashboard}).
+\end{itemize}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{cas-dashboard.png}
+  \caption{Frontend Dashboard Overview}
+  \label{fig:dashboard}
+\end{figure}

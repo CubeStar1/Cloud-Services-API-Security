@@ -1,9 +1,12 @@
 'use client'
 
+import { useState, useEffect } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Activity, BarChart3, ServerCrash, Zap, Play, Square, Settings2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import Link from 'next/link'
 
 // Define props for the component
 interface DashboardStatsProps {
@@ -30,6 +33,18 @@ export function DashboardStats({
   avgLatency
 }: DashboardStatsProps) {
   const rps = avgLatency > 0 ? (1000 / avgLatency).toFixed(1) : '0';
+  
+  const [showSecureDialog, setShowSecureDialog] = useState(false);
+  const [hasShownDialog, setHasShownDialog] = useState(false);
+
+  const MONITORED_SERVICES = ["Google Drive", "Dropbox", "google drive"];
+
+  useEffect(() => {
+    if (mostFrequentService && MONITORED_SERVICES.includes(mostFrequentService.service) && !hasShownDialog) {
+      setShowSecureDialog(true);
+      setHasShownDialog(true);
+    }
+  }, [mostFrequentService, hasShownDialog]);
 
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
@@ -53,24 +68,50 @@ export function DashboardStats({
         <CardContent>
           <div className="text-2xl font-bold">{totalClassified}</div>
           <p className="text-xs text-muted-foreground">
-            Detected {anomaliesCount} anomalies
+            Processed {anomaliesCount} logs
           </p> 
         </CardContent>
       </Card>
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Top Application</CardTitle>
-          <BarChart3 className="h-4 w-4 text-muted-foreground" />
-        </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold">
-            {mostFrequentService ? mostFrequentService.service : 'N/A'}
+      
+      <Popover open={showSecureDialog} onOpenChange={setShowSecureDialog}>
+        <PopoverTrigger asChild>
+          <Card className={showSecureDialog ? "border-primary ring-2 ring-primary ring-offset-2" : ""}>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Top Application</CardTitle>
+              <BarChart3 className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">
+                {mostFrequentService ? mostFrequentService.service : 'N/A'}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {mostFrequentService ? `(${mostFrequentService.count} requests)` : 'No classifications yet'}
+              </p>
+            </CardContent>
+          </Card>
+        </PopoverTrigger>
+        <PopoverContent className="w-80">
+          <div className="grid gap-4">
+            <div className="space-y-2">
+              <h4 className="font-medium leading-none">File Sharing SaaS</h4>
+              <p className="text-sm text-muted-foreground">
+                High usage of {mostFrequentService?.service} detected.
+              </p>
+            </div>
+            <div className="flex justify-between items-center">
+               <Button variant="ghost" size="sm" onClick={() => setShowSecureDialog(false)}>
+                Dismiss
+              </Button>
+              <Button size="sm" asChild>
+                <Link href="/secure-file-sharing">
+                  Secure Portal
+                </Link>
+              </Button>
+            </div>
           </div>
-          <p className="text-xs text-muted-foreground">
-            {mostFrequentService ? `(${mostFrequentService.count} requests)` : 'No classifications yet'}
-          </p>
-        </CardContent>
-      </Card>
+        </PopoverContent>
+      </Popover>
+
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Inference Performance</CardTitle>

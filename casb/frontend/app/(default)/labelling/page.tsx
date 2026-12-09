@@ -32,8 +32,8 @@ export default function LabellingPage() {
         error: null
     })
 
-    const [services, setServices] = useState("Service A, Service B")
-    const [activities, setActivities] = useState("Login, Upload, Download, Logout, Search, API Call, Message, Payment, Unknown")
+    const [services, setServices] = useState("Canva, ChatGPT, Cisco Webex, Dropbox, Evernote, Facebook, Gmail, GoTo, Google Accounts, Google Contacts, Google Docs, Google Drive, Google Meet, Google Play, Google Sheets, Google Slides, Microsoft Office, Microsoft OneDrive, Microsoft OneDrive, Microsoft Outlook, Microsoft Teams, Quip, Sheet DB, Slack, Spotify, Unknown Service, User Guiding, Zendesk, Zoom, google drive")
+    const [activities, setActivities] = useState("APICall, Access, AccessDenied, AccountCreate, AddMember, Attempt, Audit, Call, Configure, Create, CreateChannel, CreateFolder, CreateItem, CreateMeeting, Delete, Dowload, Download, Edit, EmailSend, FileDelete, FileDownload, FileEdit, FilePreview, FileShare, FileUpload, FolderCreate, GenerateLead, GuideView, HealthCheck, Identify, Invite, JoinMeeting, Leave, Leave Meeting, LeaveMeeting, Login, Logout, Meeting, Message, Payment, PermissionChange, PromptSubmit, Query, RateLimit, Receive, RegisterDevice, Report, ResponseReceive, ScheduleMeeting, Search, Send, ShareLinkCreate, Subscription, Sync, SyncFolderItems, SyncStart, Track, Unknown, Unknown Activity, Update, Upload, UserEngagement, Verify, Visualization, download, login, upload")
 
     // Fetch files on component mount
     useEffect(() => {
@@ -137,7 +137,7 @@ export default function LabellingPage() {
                 <div>
                     <h2 className="text-3xl font-bold tracking-tight">Data Labelling</h2>
                     <p className="text-muted-foreground">
-                        Label your traffic logs using AI models
+                        Label your traffic logs using Zero-Shot Learning
                     </p>
                 </div>
                 <Button

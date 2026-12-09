@@ -1,0 +1,37 @@
+% -------------------------------------------------------------
+% Installation Guide
+% -------------------------------------------------------------
+
+\section{Installation Guide}
+\subsection*{Prerequisites}
+\begin{itemize}[noitemsep]
+  \item Python~3.10+
+  \item Node.js~18+
+  \item Git, AnyProxy (\texttt{npm~install~-g~anyproxy})
+  \item (Optional) GPU for faster model inference
+\end{itemize}
+
+\subsection{Clone the Repository}
+\begin{lstlisting}[language=bash]
+# Clone repository
+git clone https://github.com/CubeStar1/Cloud-Services-API-Security.git
+cd Cloud-Services-API-Security
+\end{lstlisting}
+
+\subsection{Backend Setup}
+\begin{enumerate}[label=\arabic*.]
+  \item Install Python dependencies:
+  \begin{lstlisting}[language=bash]
+# Install Python dependencies
+pip install -r requirements.txt
+\end{lstlisting}
+  \item Configure API keys (OpenAI/Gemini) in \verb|labelling/.env|.
+\end{enumerate}
+
+\subsection{Frontend Setup}
+\begin{lstlisting}[language=bash]
+cd frontend
+npm install
+npm run dev
+\end{lstlisting}
+The dashboard will be available at \url{http://localhost:3000}.

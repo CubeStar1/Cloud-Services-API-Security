@@ -1,0 +1,94 @@
+% Cloud Services API Security – Technical Report & User Manual
+% -------------------------------------------------------------
+% Compile with: xelatex or pdflatex -> biber (if bibliography added) -> xelatex (twice)
+% -------------------------------------------------------------
+
+\documentclass[12pt,a4paper]{article}
+
+% -------------------------------------------------------------
+% Packages
+% -------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\geometry{margin=1in}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{color,xcolor}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{gray!5},
+  frame=single,
+  breaklines=true,
+  columns=fullflexible,
+  captionpos=b
+}
+\usepackage{amsmath,amssymb}
+\usepackage{titlesec}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+
+% Graphics path (relative to this TeX file)
+\graphicspath{{../../frontend/public/}}
+
+% Hyperref setup
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=cyan,
+  pdftitle={Cloud Services API Security – Technical Report},
+  pdfauthor={CubeStar1},
+}
+
+% Header / Footer
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Cloud Services API Security}
+\lhead{Technical Report}
+\cfoot{\thepage}
+
+% Section formatting
+\titleformat{\section}{\bfseries\Large}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\bfseries\large}{\thesubsection}{0.5em}{}
+
+% -------------------------------------------------------------
+% Document Starts
+% -------------------------------------------------------------
+\begin{document}
+
+% -------------------------------------------------------------
+% Title Page
+% -------------------------------------------------------------
+\begin{titlepage}
+  \centering
+  \vspace*{2cm}
+  {\huge\bfseries Cloud Services API Security\\[0.4cm]}
+  {\Large Technical Report \& User Manual\\[1.2cm]}
+  \includegraphics[width=0.8\textwidth]{cas-dashboard.png}\\[1.2cm]
+  {\large CubeStar1 – June~2025}\\
+  \vfill
+  \textit{This document provides an in‐depth description of the Cloud Services API Security platform, including architecture, workflow, installation instructions, and usage guidelines.}
+  \vfill
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% -------------------------------------------------------------
+% Include Section Files
+% -------------------------------------------------------------
+\input{sections/introduction.tex}
+\input{sections/project_overview.tex}
+\input{sections/repository_structure.tex}
+\input{sections/component_details.tex}
+\input{sections/installation_guide.tex}
+\input{sections/usage_manual.tex}
+\input{sections/results.tex}
+% -------------------------------------------------------------
+
+
+\end{document}
