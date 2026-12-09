@@ -26,6 +26,7 @@ Cloud-Services-API-Security/
 │   │   │   └── deberta/         # DeBERTa-based classifier
 │   │   └── rfc/                 # Random Forest training
 │   └── requirements.txt         # Python dependencies
+├── secure-file-sharing/         # SaaS file monitoring dashboard (Flask, port 5001)
 
 ```
 
@@ -235,6 +236,27 @@ uvicorn backend.main:app --reload
    > [!IMPORTANT]
    > Make sure you have the C code files unzipped into the `casb/backend/data/output/rfc/codegen` directory. Without this, the backend will not be able to run the model inference.
 
+7. Set up Secure File Sharing (SFS):
+
+   ```bash
+   cd secure-file-sharing
+   python -m venv venv
+
+   # Activate the virtual environment
+   # On Windows:
+   .\venv\Scripts\activate
+   # On macOS/Linux:
+   # source venv/bin/activate
+
+   pip install -r requirements.txt
+
+   # Create the .env file and fill in your credentials
+   cp .env.example .env
+   ```
+
+   > [!NOTE]
+   > SFS needs Google Cloud OAuth credentials, MongoDB, Dropbox, Pinecone, Slack/Jira and Airtable configured. See [secure-file-sharing/README.md](./secure-file-sharing/README.md) for the full setup of each service.
+
 ## 1. Web GUI Workflow
 
 ### Starting the GUI
@@ -253,6 +275,32 @@ uvicorn backend.main:app --reload
    ./venv/Scripts/activate
    uvicorn backend.main:app --reload
    ```
+
+   ```bash
+   # In a third terminal: Secure File Sharing dashboard (runs on http://localhost:5001)
+   cd secure-file-sharing
+   ./venv/Scripts/activate
+
+   # First run only: generate fake Presidio data and populate the database
+   python pres_presidio_connector.py
+   python saas_file_monitor.py
+   python pres_presidio_scanner.py
+
+   # Start the dashboard
+   python app.py
+   ```
+
+   ```bash
+   # Optional, in a fourth terminal: MITM proxy for traffic interception
+   cd secure-file-sharing
+   ./venv/Scripts/activate
+   mitmdump -s mitm_addon.py --listen-port 8080 --set confdir=./certs
+   ```
+
+   The SFS dashboard is embedded in the frontend at `http://localhost:3000/secure-file-sharing`, which loads `http://localhost:5001`, so `app.py` must be running.
+
+   > [!NOTE]
+   > Google Drive webhooks need a public URL. To get live Drive change notifications, run `ngrok http 5001` and set `WEBHOOK_URL=<ngrok-url>/webhooks/drive` in `secure-file-sharing/.env`.
 
 > [!IMPORTANT]
 > Make sure you have the C code file unzipped into the `casb/backend/data/output/rfc/codegen` directory. Without this, the backend will not be able to run the model inference. 2. Access the GUI at `http://localhost:3000`

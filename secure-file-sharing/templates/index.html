@@ -20,10 +20,11 @@
         font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
       }
       .container {
-        max-width: 1400px;
+        max-width: 100%;
         margin: 0 auto;
-        padding: 20px;
+        padding: 10px;
       }
+
       .card {
         background-color: #1e1e1e;
         border-radius: 12px;
@@ -46,7 +47,7 @@
         color: #e0e0e0;
       }
       .chart-card {
-        height: 350px;
+        height: 250px;
         display: flex;
         flex-direction: column;
       }
@@ -93,8 +94,8 @@
         border-radius: 12px;
         box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
         transition: transform 0.3s;
-        height: 100%;
-        min-height: 120px;
+        height: 25%;
+        min-height: 50px;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -133,12 +134,9 @@
         height: 300px;
       }
       .table-responsive {
-        margin-top: 15px;
-        border-radius: 10px;
-        overflow-x: auto;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-        scrollbar-width: thin;
-        scrollbar-color: #424242 #1e1e1e;
+        margin-top: 5px;
+        max-height: 250px;
+        overflow-y: auto;
       }
       .table-responsive::-webkit-scrollbar {
         height: 8px;
@@ -237,6 +235,9 @@
       }
       .bg-primary {
         background-color: #1976d2 !important;
+      }
+      .bg-purple {
+        background-color: #7b68ee !important;
       }
       .card-title-with-badge {
         display: flex;
@@ -395,6 +396,10 @@
         color: #ce93d8;
         font-weight: 600;
       }
+      .airtable-text {
+        color: #7b68ee;
+        font-weight: 600;
+      }
       .action-text {
         color: #b2dfdb;
         font-style: italic;
@@ -454,27 +459,68 @@
       .nav-pills .nav-link:hover:not(.active) {
         background-color: #2c2c2c;
       }
+
+      /* Compact Overrides */
+      .table td,
+      .table th {
+        font-size: 0.7rem;
+        padding: 6px 8px;
+      }
+      .input-group-text,
+      .form-control,
+      .form-select {
+        font-size: 0.75rem;
+        padding: 6px 8px;
+      }
+      .card-title {
+        font-size: 1rem;
+      }
+      h1 {
+        font-size: 1.5rem;
+      }
+      .chart-container,
+      .canvas-container {
+        height: 220px !important;
+      }
+      #bottom-stats {
+        display: none;
+      }
+
+      /* No animations needed */
     </style>
   </head>
   <body>
     <div class="container">
       <!-- Navigation -->
-      <ul class="nav nav-pills mb-4">
-        <li class="nav-item">
-          <a class="nav-link active" href="/">Dashboard</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="/file-based">File Based</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="/user-based">User Based</a>
-        </li>
-      </ul>
 
-      <h1 class="my-4 text-center">Live Dashboard</h1>
+      <div class="position-relative mb-3">
+        <ul class="nav nav-pills mb-0">
+          <li class="nav-item">
+            <a class="nav-link active" href="/">Dashboard</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/file-based">File Based</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/user-based">User Based</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/sensitive_files">Sensitive Files</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/blocked-users">Blocked Users</a>
+          </li>
+        </ul>
+        <h1
+          class="position-absolute top-100 start-50 translate-middle text-center"
+          style="font-size: 1.3rem; margin-top: 1em"
+        >
+          Live Dashboard
+        </h1>
+      </div>
 
       <!-- Charts Row (All 4 charts in one row) -->
-      <div class="row mb-4">
+      <div class="row mb-4" style="margin-top: 4rem">
         <!-- Chart 1: Changes Over Time -->
         <div class="col-md-3">
           <div class="card chart-card">
@@ -491,32 +537,7 @@
         <div class="col-md-3">
           <div class="card chart-card">
             <div class="card-body">
-              <div class="chart-title-container">
-                <h5 class="card-title">Changes by Type</h5>
-                <div class="btn-group" role="group">
-                  <button
-                    type="button"
-                    class="btn btn-sm btn-outline-primary active"
-                    id="typeChartAll"
-                  >
-                    All
-                  </button>
-                  <button
-                    type="button"
-                    class="btn btn-sm btn-outline-primary"
-                    id="typeChartGDrive"
-                  >
-                    GDrive
-                  </button>
-                  <button
-                    type="button"
-                    class="btn btn-sm btn-outline-primary"
-                    id="typeChartDropbox"
-                  >
-                    Dropbox
-                  </button>
-                </div>
-              </div>
+              <h5 class="card-title">Changes by Type</h5>
               <div class="chart-container doughnut-container">
                 <canvas id="typeChart" width="100%" height="200"></canvas>
               </div>
@@ -524,17 +545,13 @@
           </div>
         </div>
 
-        <!-- Chart 3: Source Distribution -->
+        <!-- Chart 3: Activity by Hour -->
         <div class="col-md-3">
           <div class="card chart-card">
             <div class="card-body">
-              <h5 class="card-title">Source Distribution</h5>
-              <div class="chart-container doughnut-container">
-                <canvas id="sourceChart" width="100%" height="200"></canvas>
-              </div>
-              <div class="badge-container">
-                <span id="gdrive-badge">Google Drive: 0%</span>
-                <span id="dropbox-badge">Dropbox: 0%</span>
+              <h5 class="card-title">Activity by Hour</h5>
+              <div class="chart-container">
+                <canvas id="hourlyChart" width="100%" height="200"></canvas>
               </div>
             </div>
           </div>
@@ -552,111 +569,6 @@
           </div>
         </div>
       </div>
-
-      <!-- Recent Activity Card -->
-      <div class="card mb-4">
-        <div class="card-body">
-          <h5 class="card-title">Recent Activity Overview</h5>
-          <div class="row stats-row">
-            <div class="col-md-4">
-              <div class="card stat-card">
-                <h3 id="total-changes">0</h3>
-                <p>Total Changes</p>
-              </div>
-            </div>
-            <div class="col-md-4">
-              <div class="card stat-card">
-                <h3 id="recent-changes">0</h3>
-                <p>Last 24h</p>
-              </div>
-            </div>
-            <div class="col-md-4">
-              <div class="card stat-card">
-                <h3 id="last-updated">-</h3>
-                <p>Last Updated</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Stats Row -->
-      <div class="row">
-        <!-- Google Drive Section -->
-        <div class="col-md-6">
-          <div class="card mb-4">
-            <div class="card-body">
-              <h5 class="card-title card-title-with-badge">
-                Google Drive Stats <span class="badge bg-primary">Drive</span>
-              </h5>
-              <div class="row stats-row">
-                <div class="col-6 col-md-3">
-                  <div class="card stat-card">
-                    <h3 id="gdrive-total-changes">0</h3>
-                    <p>Total Changes</p>
-                  </div>
-                </div>
-                <div class="col-6 col-md-3">
-                  <div class="card stat-card">
-                    <h3 id="gdrive-new-files">0</h3>
-                    <p>New Files</p>
-                  </div>
-                </div>
-                <div class="col-6 col-md-3">
-                  <div class="card stat-card">
-                    <h3 id="gdrive-deleted-files">0</h3>
-                    <p>Deleted Files</p>
-                  </div>
-                </div>
-                <div class="col-6 col-md-3">
-                  <div class="card stat-card">
-                    <h3 id="gdrive-permission-changes">0</h3>
-                    <p>Permission<br />Changes</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Dropbox Section -->
-        <div class="col-md-6">
-          <div class="card mb-4">
-            <div class="card-body">
-              <h5 class="card-title card-title-with-badge">
-                Dropbox Stats <span class="badge bg-info">Dropbox</span>
-              </h5>
-              <div class="row stats-row">
-                <div class="col-6 col-md-3">
-                  <div class="card stat-card">
-                    <h3 id="dropbox-total">0</h3>
-                    <p>Total Changes</p>
-                  </div>
-                </div>
-                <div class="col-6 col-md-3">
-                  <div class="card stat-card">
-                    <h3 id="dropbox-new-files">0</h3>
-                    <p>New Files</p>
-                  </div>
-                </div>
-                <div class="col-6 col-md-3">
-                  <div class="card stat-card">
-                    <h3 id="dropbox-deleted-files">0</h3>
-                    <p>Deleted Files</p>
-                  </div>
-                </div>
-                <div class="col-6 col-md-3">
-                  <div class="card stat-card">
-                    <h3 id="dropbox-last-24h">0</h3>
-                    <p>Last 24h</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
       <!-- Recent Changes Table -->
       <div class="card">
         <div class="card-body">
@@ -731,6 +643,98 @@
       </div>
     </div>
 
+    <div id="bottom-stats">
+      <!-- Compact Recent Activity and Stats Section -->
+      <div class="row mb-1 gx-1 gy-1">
+        <div class="col-4">
+          <div class="card stat-card p-1">
+            <h6 id="total-changes" class="mb-0">0</h6>
+            <small>Total</small>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="card stat-card p-1">
+            <h6 id="recent-changes" class="mb-0">0</h6>
+            <small>Last 24h</small>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="card stat-card p-1">
+            <h6 id="last-updated" class="mb-0">-</h6>
+            <small>Updated</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="row mb-1 gx-1 gy-1">
+        <!-- Google Drive Stats -->
+        <div class="col-6">
+          <div class="card p-1">
+            <small class="text-primary fw-bold">Google Drive</small>
+            <div class="row gx-1 gy-1 mt-1">
+              <div class="col-6">
+                <div class="card stat-card p-1">
+                  <h6 id="gdrive-total-changes" class="mb-0">0</h6>
+                  <small>Total</small>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="card stat-card p-1">
+                  <h6 id="gdrive-new-files" class="mb-0">0</h6>
+                  <small>New</small>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="card stat-card p-1">
+                  <h6 id="gdrive-deleted-files" class="mb-0">0</h6>
+                  <small>Deleted</small>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="card stat-card p-1">
+                  <h6 id="gdrive-permission-changes" class="mb-0">0</h6>
+                  <small>Perm</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dropbox Stats -->
+        <div class="col-6">
+          <div class="card p-1">
+            <small class="text-info fw-bold">Dropbox</small>
+            <div class="row gx-1 gy-1 mt-1">
+              <div class="col-6">
+                <div class="card stat-card p-1">
+                  <h6 id="dropbox-total" class="mb-0">0</h6>
+                  <small>Total</small>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="card stat-card p-1">
+                  <h6 id="dropbox-new-files" class="mb-0">0</h6>
+                  <small>New</small>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="card stat-card p-1">
+                  <h6 id="dropbox-deleted-files" class="mb-0">0</h6>
+                  <small>Deleted</small>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="card stat-card p-1">
+                  <h6 id="dropbox-last-24h" class="mb-0">0</h6>
+                  <small>24h</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
     <script>
       // Global variables
@@ -743,7 +747,7 @@
       // Initialize chart variables
       window.timeChart = null;
       window.typeChart = null;
-      window.sourceChart = null;
+      window.hourlyChart = null;
       window.modifiersChart = null;
 
       // Current filters
@@ -792,6 +796,7 @@
           case "File Deleted":
             return "bg-danger";
           case "New File":
+          case "New Record":
             return "bg-success";
           case "Modified":
             return "bg-info";
@@ -946,10 +951,18 @@
 
             // Determine source (Google Drive or Dropbox)
             const source = details.source || "google_drive";
-            const sourceDisplay =
-              source === "google_drive" ? "Google Drive" : "Dropbox";
             const sourceClass =
-              source === "google_drive" ? "bg-primary" : "bg-info";
+              source === "google_drive"
+                ? "bg-primary"
+                : source === "dropbox"
+                ? "bg-info"
+                : "bg-purple";
+            const sourceDisplay =
+              source === "google_drive"
+                ? "Google Drive"
+                : source === "dropbox"
+                ? "Dropbox"
+                : "Airtable";
 
             // Get modifier information
             const modifier = details.modified_by || {};
@@ -1019,43 +1032,65 @@
                   )}${email}: ${formatRole(role)}</li>`;
                 });
                 detailsText += "</ul>";
-              } else if (changeType === "changes") {
+              } else if (
+                changeType === "changes" ||
+                changeType === "Modified"
+              ) {
                 changeType = "Modified";
                 const changes = details.changes || [];
-                detailsText = changes
-                  .map((change) => {
-                    switch (change.type) {
-                      case "name_change":
+                if (Array.isArray(changes) && changes.length > 0) {
+                  detailsText = changes
+                    .map((change) => {
+                      if (change.type === "field_updated") {
                         return `${formatAction(
-                          "Renamed from"
-                        )} ${formatFileName(change.old)} ${formatAction(
-                          "to"
-                        )} ${formatFileName(change.new)}`;
-                      case "permission_added":
-                        const displayName =
-                          change.user_name || change.user || "Unknown";
+                          "Updated field"
+                        )} <span class="airtable-text">${
+                          change.field
+                        }</span> ${formatAction("from")} ${wrapWithClass(
+                          change.old,
+                          "role-reader"
+                        )} ${changeArrow} ${wrapWithClass(
+                          change.new,
+                          "role-writer"
+                        )}`;
+                      } else if (change.type === "permission_added") {
                         return `${formatAction("Added")} ${formatRole(
                           change.role
                         )} ${formatAction(
                           "permission for"
-                        )} ${formatModifierName(displayName)} (${change.user})`;
-                      case "permission_removed":
+                        )} ${formatModifierName(
+                          change.user_name || change.user
+                        )} (${change.user})`;
+                      } else if (change.type === "permission_removed") {
                         return `${formatAction(
                           "Removed permission for"
                         )} ${formatModifierName(
                           change.user_name || change.user
-                        )}`;
-                      case "permission_changed":
+                        )} (${change.user})`;
+                      } else if (change.type === "permission_changed") {
                         return `${formatAction("Changed")} ${formatModifierName(
-                          change.user_name || change.user
+                          change.user || change.user_name
                         )}'s ${formatAction("role from")} ${formatRole(
                           change.old_role
                         )} ${changeArrow} ${formatRole(change.new_role)}`;
-                      default:
-                        return change.type;
-                    }
-                  })
-                  .join("<br>");
+                      } else if (change.type === "name_change") {
+                        return `${formatAction(
+                          "Renamed file from"
+                        )} ${wrapWithClass(
+                          change.old,
+                          "file-name"
+                        )} ${changeArrow} ${wrapWithClass(
+                          change.new,
+                          "file-name"
+                        )}`;
+                      }
+                      return "";
+                    })
+                    .filter((text) => text)
+                    .join("<br>");
+                } else {
+                  detailsText = formatAction("File modified");
+                }
               }
             }
             // Handle Dropbox specific logs
@@ -1084,50 +1119,98 @@
                   )}${email}: ${formatRole(role)}</li>`;
                 });
                 detailsText += "</ul>";
+              } else if (
+                changeType === "changes" ||
+                changeType === "Modified"
+              ) {
+                changeType = "Modified";
+                const changes = details.changes || [];
+                if (Array.isArray(changes) && changes.length > 0) {
+                  detailsText = changes
+                    .map((change) => {
+                      if (change.type === "permission_added") {
+                        return `${formatAction("Added")} ${formatRole(
+                          change.role
+                        )} ${formatAction(
+                          "permission for"
+                        )} ${formatModifierName(
+                          change.user_name || change.user
+                        )} (${change.user})`;
+                      } else if (change.type === "permission_removed") {
+                        return `${formatAction(
+                          "Removed permission for"
+                        )} ${formatModifierName(
+                          change.user_name || change.user
+                        )} (${change.user})`;
+                      } else if (change.type === "permission_changed") {
+                        return `${formatAction("Changed")} ${formatModifierName(
+                          change.user || change.user_name
+                        )}'s ${formatAction("role from")} ${formatRole(
+                          change.old_role
+                        )} ${changeArrow} ${formatRole(change.new_role)}`;
+                      } else if (change.type === "name_change") {
+                        return `${formatAction(
+                          "Renamed file from"
+                        )} ${wrapWithClass(
+                          change.old,
+                          "file-name"
+                        )} ${changeArrow} ${wrapWithClass(
+                          change.new,
+                          "file-name"
+                        )}`;
+                      }
+                      return "";
+                    })
+                    .filter((text) => text)
+                    .join("<br>");
+                } else {
+                  detailsText = formatAction("File modified");
+                }
+              }
+            }
+            // Handle Airtable specific logs
+            else if (source === "airtable") {
+              if (changeType === "file_deleted") {
+                changeType = "File Deleted";
+                detailsText = `${formatAction("Record")} ${formatFileName(
+                  details.file_name || log.file_name
+                )} ${formatAction("was deleted")}`;
+              } else if (changeType === "new_file") {
+                changeType = "New Record";
+                detailsText = `${formatAction("New record created")}`;
               } else if (changeType === "changes") {
                 changeType = "Modified";
                 const changes = details.changes || [];
+
+                // Process Airtable changes
                 if (Array.isArray(changes)) {
                   detailsText = changes
                     .map((change) => {
-                      switch (change.type) {
-                        case "permission_added":
-                          return `${formatAction("Added")} ${formatRole(
-                            change.role
-                          )} ${formatAction(
-                            "permission for"
-                          )} ${formatModifierName(
-                            change.user_name || change.user
-                          )} (${change.user})`;
-                        case "permission_removed":
-                          return `${formatAction(
-                            "Removed permission for"
-                          )} ${formatModifierName(
-                            change.user_name || change.user
-                          )}`;
-                        case "permission_changed":
-                          return `${formatAction(
-                            "Changed"
-                          )} ${formatModifierName(
-                            change.user || change.user_name
-                          )}'s ${formatAction("role from")} ${formatRole(
-                            change.old_role
-                          )} ${changeArrow} ${formatRole(change.new_role)}`;
-                        default:
-                          return "";
+                      if (change.type === "field_updated") {
+                        return `${formatAction(
+                          "Updated field"
+                        )} <span class="airtable-text">${
+                          change.field
+                        }</span> ${formatAction("from")} ${wrapWithClass(
+                          change.old,
+                          "role-reader"
+                        )} ${changeArrow} ${wrapWithClass(
+                          change.new,
+                          "role-writer"
+                        )}`;
                       }
+                      return "";
                     })
                     .filter((text) => text)
                     .join("<br>");
                 }
               }
             }
-
             tr.innerHTML = `
               <td><span class="badge ${sourceClass}">${sourceDisplay}</span></td>
               <td>${formatTimestamp(log.timestamp)}</td>
               <td>${log.file_name || details.name || "Unknown"}</td>
-              <td>${formatOwner(log.owner)}</td>
+              <td>${formatOwner(log.owner, log)}</td>
               <td><span class="badge ${getBadgeClass(
                 changeType
               )}">${changeType}</span></td>
@@ -1150,19 +1233,19 @@
           // Check if chart canvas elements exist
           const timeChartCtx = document.getElementById("timeChart");
           const typeChartCtx = document.getElementById("typeChart");
-          const sourceChartCtx = document.getElementById("sourceChart");
+          const hourlyChartCtx = document.getElementById("hourlyChart");
           const modifiersChartCtx = document.getElementById("modifiersChart");
 
           if (
             !timeChartCtx ||
             !typeChartCtx ||
-            !sourceChartCtx ||
+            !hourlyChartCtx ||
             !modifiersChartCtx
           ) {
             console.error("One or more chart canvas elements not found:", {
               timeChart: !!timeChartCtx,
               typeChart: !!typeChartCtx,
-              sourceChart: !!sourceChartCtx,
+              hourlyChart: !!hourlyChartCtx,
               modifiersChart: !!modifiersChartCtx,
             });
             return;
@@ -1186,7 +1269,6 @@
           try {
             const timeChartContext = timeChartCtx.getContext("2d");
 
-            // In Chart.js 4.x, we need to use Chart instances differently
             if (window.timeChart) {
               try {
                 window.timeChart.clear();
@@ -1210,7 +1292,6 @@
 
             // Count changes by date
             const gdriveCounts = new Array(7).fill(0);
-            const dropboxCounts = new Array(7).fill(0);
 
             // Process Google Drive logs
             if (Array.isArray(data.gdrive_logs)) {
@@ -1233,15 +1314,12 @@
 
                   // Handle different timestamp formats
                   if (timestamp.includes(".")) {
-                    // Format with milliseconds: 2025-04-03 22:24:47.046760
                     logDate = new Date(
                       timestamp.split(".")[0].replace(" ", "T")
                     );
                   } else if (timestamp.includes("T")) {
-                    // ISO format: 2025-04-03T22:24:47
                     logDate = new Date(timestamp);
                   } else {
-                    // Regular format: 2025-04-03 22:24:47
                     logDate = new Date(timestamp.replace(" ", "T"));
                   }
 
@@ -1268,63 +1346,7 @@
               });
             }
 
-            // Process Dropbox logs
-            if (Array.isArray(data.dropbox_logs)) {
-              console.log(
-                `Processing ${data.dropbox_logs.length} Dropbox logs for time chart`
-              );
-
-              data.dropbox_logs.forEach((log, index) => {
-                try {
-                  if (!log.timestamp) {
-                    console.warn(
-                      `Missing timestamp in Dropbox log at index ${index}:`,
-                      log
-                    );
-                    return;
-                  }
-
-                  let timestamp = log.timestamp;
-                  let logDate;
-
-                  // Handle different timestamp formats
-                  if (timestamp.includes(".")) {
-                    // Format with milliseconds: 2025-04-03 22:24:47.046760
-                    logDate = new Date(
-                      timestamp.split(".")[0].replace(" ", "T")
-                    );
-                  } else if (timestamp.includes("T")) {
-                    // ISO format: 2025-04-03T22:24:47
-                    logDate = new Date(timestamp);
-                  } else {
-                    // Regular format: 2025-04-03 22:24:47
-                    logDate = new Date(timestamp.replace(" ", "T"));
-                  }
-
-                  if (isNaN(logDate.getTime())) {
-                    console.warn(
-                      `Invalid date from Dropbox timestamp "${timestamp}" at index ${index}`
-                    );
-                    return;
-                  }
-
-                  const dateStr = logDate.toISOString().split("T")[0];
-                  const dateIndex = dates.indexOf(dateStr);
-
-                  if (dateIndex !== -1) {
-                    dropboxCounts[dateIndex]++;
-                  }
-                } catch (err) {
-                  console.error(
-                    `Error processing Dropbox log at index ${index}:`,
-                    err,
-                    log
-                  );
-                }
-              });
-            }
-
-            console.log("Chart data counts:", { gdriveCounts, dropboxCounts });
+            console.log("Chart data counts:", { gdriveCounts });
 
             // Create time chart - Chart.js v4 configuration
             window.timeChart = new Chart(timeChartContext, {
@@ -1340,15 +1362,6 @@
                     fill: false,
                     borderColor: "#64b5f6",
                     backgroundColor: "rgba(100, 181, 246, 0.1)",
-                    tension: 0.4,
-                    borderWidth: 3,
-                  },
-                  {
-                    label: "Dropbox",
-                    data: dropboxCounts,
-                    fill: false,
-                    borderColor: "#4fc3f7",
-                    backgroundColor: "rgba(79, 195, 247, 0.1)",
                     tension: 0.4,
                     borderWidth: 3,
                   },
@@ -1396,7 +1409,6 @@
           try {
             const typeChartContext = typeChartCtx.getContext("2d");
 
-            // Properly destroy chart if it exists
             if (window.typeChart) {
               try {
                 window.typeChart.clear();
@@ -1419,12 +1431,6 @@
             if (typeChartFilter === "all" || typeChartFilter === "gdrive") {
               if (Array.isArray(data.gdrive_logs)) {
                 logsToProcess = logsToProcess.concat(data.gdrive_logs);
-              }
-            }
-
-            if (typeChartFilter === "all" || typeChartFilter === "dropbox") {
-              if (Array.isArray(data.dropbox_logs)) {
-                logsToProcess = logsToProcess.concat(data.dropbox_logs);
               }
             }
 
@@ -1489,25 +1495,12 @@
                   legend: {
                     position: "right",
                     labels: {
-                      color: "#e0e0e0",
+                      color: "#ffffff",
                       padding: 15,
                       font: {
                         size: 12,
                       },
                     },
-                  },
-                  title: {
-                    display: true,
-                    text:
-                      typeChartFilter === "all"
-                        ? "All Sources"
-                        : typeChartFilter === "gdrive"
-                        ? "Google Drive Only"
-                        : "Dropbox Only",
-                    font: {
-                      size: 14,
-                    },
-                    color: "#e0e0e0",
                   },
                 },
               },
@@ -1521,62 +1514,117 @@
             console.error("Error creating filtered type chart:", error);
           }
 
-          // ---------- SOURCE CHART ----------
+          // ---------- HOURLY ACTIVITY CHART ----------
           try {
-            const sourceChartContext = sourceChartCtx.getContext("2d");
+            const hourlyChartContext = hourlyChartCtx.getContext("2d");
 
-            // Properly destroy chart if it exists
-            if (window.sourceChart) {
+            if (window.hourlyChart) {
               try {
-                window.sourceChart.clear();
-                window.sourceChart.destroy();
+                window.hourlyChart.clear();
+                window.hourlyChart.destroy();
               } catch (e) {
-                console.warn("Error destroying previous source chart:", e);
+                console.warn("Error destroying previous hourly chart:", e);
               }
-              window.sourceChart = null;
+              window.hourlyChart = null;
             }
 
-            console.log("Source chart data:", { gdriveCount, dropboxCount });
+            // Count activities by hour
+            const hourlyCounts = new Array(24).fill(0);
+            let allLogsForHourly = [];
 
-            // Create source chart - Chart.js v4 configuration
-            window.sourceChart = new Chart(sourceChartContext, {
-              type: "pie",
+            if (Array.isArray(data.gdrive_logs)) {
+              allLogsForHourly = allLogsForHourly.concat(data.gdrive_logs);
+            }
+
+            if (Array.isArray(data.dropbox_logs)) {
+              allLogsForHourly = allLogsForHourly.concat(data.dropbox_logs);
+            }
+
+            allLogsForHourly.forEach((log) => {
+              try {
+                if (!log.timestamp) return;
+
+                let logDate;
+                const timestamp = log.timestamp;
+
+                // Handle different timestamp formats
+                if (timestamp.includes(".")) {
+                  logDate = new Date(timestamp.split(".")[0] + "Z");
+                } else if (timestamp.includes("T")) {
+                  logDate = new Date(timestamp);
+                } else {
+                  logDate = new Date(timestamp);
+                }
+
+                if (!isNaN(logDate.getTime())) {
+                  const hour = logDate.getHours();
+                  hourlyCounts[hour]++;
+                }
+              } catch (err) {
+                console.error("Error processing log for hourly chart:", err);
+              }
+            });
+
+            // Create hour labels
+            const hourLabels = [];
+            for (let i = 0; i < 24; i++) {
+              const hour = i === 0 ? "12 AM" : i < 12 ? `${i} AM` : i === 12 ? "12 PM" : `${i - 12} PM`;
+              hourLabels.push(hour);
+            }
+
+            console.log("Hourly activity data:", hourlyCounts);
+
+            // Create hourly chart
+            window.hourlyChart = new Chart(hourlyChartContext, {
+              type: "bar",
               data: {
-                labels: ["Google Drive", "Dropbox"],
+                labels: hourLabels,
                 datasets: [
                   {
-                    data: [gdriveCount, dropboxCount],
-                    backgroundColor: ["#3f8cff", "#04d9ff"],
-                    borderColor: "#1e1e1e",
-                    borderWidth: 2,
+                    label: "Activities",
+                    data: hourlyCounts,
+                    backgroundColor: "#64b5f6",
+                    borderColor: "#1976d2",
+                    borderWidth: 1,
                   },
                 ],
               },
               options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                scales: {
+                  x: {
+                    ticks: {
+                      color: "#e0e0e0",
+                      font: { size: 8 },
+                      maxRotation: 45,
+                      minRotation: 45,
+                    },
+                    grid: {
+                      color: "#333333",
+                      display: false,
+                    },
+                  },
+                  y: {
+                    beginAtZero: true,
+                    ticks: {
+                      color: "#e0e0e0",
+                      stepSize: 1,
+                      font: { size: 10 },
+                    },
+                    grid: {
+                      color: "#333333",
+                    },
+                  },
+                },
                 plugins: {
                   legend: {
-                    position: "right",
-                    labels: {
-                      color: "#e0e0e0",
-                      padding: 15,
-                      font: {
-                        size: 12,
-                      },
-                    },
+                    display: false,
                   },
                   tooltip: {
                     callbacks: {
                       label: function (context) {
-                        return (
-                          context.label +
-                          ": " +
-                          context.parsed +
-                          " changes (" +
-                          context.dataset.data[context.dataIndex] +
-                          "%)"
-                        );
+                        return `${context.parsed.y} activities`;
                       },
                     },
                   },
@@ -1584,16 +1632,15 @@
               },
             });
 
-            console.log("Source chart created successfully");
+            console.log("Hourly chart created successfully");
           } catch (error) {
-            console.error("Error creating source chart:", error);
+            console.error("Error creating hourly chart:", error);
           }
 
           // ---------- TOP MODIFIERS CHART ----------
           try {
             const modifiersChartContext = modifiersChartCtx.getContext("2d");
 
-            // Properly destroy chart if it exists
             if (window.modifiersChart) {
               try {
                 window.modifiersChart.clear();
@@ -1639,29 +1686,22 @@
               } catch (err) {
                 console.error("Error processing modifier:", err);
               }
-            });
-
-            // Sort by count and get top 3 (or all if less than 3)
+            }); // Sort by count and get top 3 (or all if less than 3)
             const sortedModifiers = Object.values(modifierCounts)
               .sort((a, b) => b.count - a.count)
               .slice(0, 3);
 
-            // Add "Others" category if there are more than 3 modifiers
-            const totalModifiers = Object.values(modifierCounts).length;
-            const remainingCount = Object.values(modifierCounts)
-              .sort((a, b) => b.count - a.count)
-              .slice(3)
-              .reduce((sum, mod) => sum + mod.count, 0);
+            // Create arrays for chart data
+            const chartLabels = sortedModifiers.map((mod) => mod.name);
+            const chartData = sortedModifiers.map((mod) => mod.count);
+            const chartEmails = sortedModifiers.map((mod) => mod.email);
 
-            const chartLabels = sortedModifiers.map((m) => m.name);
-            const chartData = sortedModifiers.map((m) => m.count);
-
-            if (totalModifiers > 3 && remainingCount > 0) {
-              chartLabels.push("Others");
-              chartData.push(remainingCount);
-            }
-
-            console.log("Top modifiers data:", chartLabels, chartData);
+            console.log(
+              "Top modifiers data:",
+              chartLabels,
+              chartData,
+              chartEmails
+            );
 
             const backgroundColors = [
               "#81c784",
@@ -1695,7 +1735,7 @@
                 scales: {
                   y: {
                     ticks: {
-                      color: "#e0e0e0",
+                      color: "#ffffff",
                     },
                   },
                   x: {
@@ -1716,7 +1756,7 @@
                   title: {
                     display: true,
                     text: "Top File Modifiers",
-                    color: "#e0e0e0",
+                    color: "#ffffff",
                     font: {
                       size: 14,
                     },
@@ -1726,8 +1766,8 @@
                       label: function (context) {
                         const index = context.dataIndex;
                         const email =
-                          index < sortedModifiers.length
-                            ? sortedModifiers[index].email
+                          index < chartEmails.length
+                            ? chartEmails[index]
                             : "Multiple";
                         return [`Changes: ${context.raw}`, `Email: ${email}`];
                       },
@@ -1741,19 +1781,13 @@
           } catch (error) {
             console.error("Error creating modifiers chart:", error);
           }
-
-          // Update type chart based on filter
-          updateTypeChart(typeChartFilter);
-
-          // Update source distribution
-          updateSourceDistribution(gdriveCount, dropboxCount);
         } catch (error) {
           console.error("Error in overall chart update function:", error);
         }
       }
 
-      // Function to update type chart based on filter
-      function updateTypeChart(filter) {
+      // Function to update type chart
+      function updateTypeChart() {
         try {
           if (
             !chartData ||
@@ -1782,7 +1816,7 @@
             window.typeChart = null;
           }
 
-          // Count by type based on filter
+          // Count by type
           const changeTypes = {
             new_file: 0,
             file_deleted: 0,
@@ -1791,20 +1825,12 @@
           };
 
           let logsToProcess = [];
-          if (filter === "all" || filter === "gdrive") {
-            if (Array.isArray(chartData.gdrive_logs)) {
-              logsToProcess = logsToProcess.concat(chartData.gdrive_logs);
-            }
-          }
-
-          if (filter === "all" || filter === "dropbox") {
-            if (Array.isArray(chartData.dropbox_logs)) {
-              logsToProcess = logsToProcess.concat(chartData.dropbox_logs);
-            }
+          if (Array.isArray(chartData.gdrive_logs)) {
+            logsToProcess = logsToProcess.concat(chartData.gdrive_logs);
           }
 
           console.log(
-            `Processing ${logsToProcess.length} logs for type chart with filter: ${filter}`
+            `Processing ${logsToProcess.length} logs for type chart`
           );
 
           logsToProcess.forEach((log, index) => {
@@ -1851,68 +1877,21 @@
                 legend: {
                   position: "right",
                   labels: {
-                    color: "#e0e0e0",
+                    color: "#ffffff",
                     padding: 15,
                     font: {
                       size: 12,
                     },
                   },
                 },
-                title: {
-                  display: true,
-                  text:
-                    filter === "all"
-                      ? "All Sources"
-                      : filter === "gdrive"
-                      ? "Google Drive Only"
-                      : "Dropbox Only",
-                  font: {
-                    size: 14,
-                  },
-                  color: "#e0e0e0",
-                },
               },
             },
           });
 
-          console.log("Type chart created successfully with filter:", filter);
+          console.log("Type chart created successfully");
         } catch (error) {
-          console.error("Error creating filtered type chart:", error);
+          console.error("Error creating type chart:", error);
         }
-      }
-
-      // Update source distribution
-      function updateSourceDistribution(gdriveCount, dropboxCount) {
-        if (gdriveCount === 0 && dropboxCount === 0) {
-          sourceChart.data.datasets[0].data = [1, 1];
-          sourceChart.update();
-          document.getElementById("gdrive-badge").textContent =
-            "Google Drive: 0%";
-          document.getElementById("dropbox-badge").textContent = "Dropbox: 0%";
-          return;
-        }
-
-        const total = gdriveCount + dropboxCount;
-        const gdrivePercentage = Math.round((gdriveCount / total) * 100);
-        const dropboxPercentage = Math.round((dropboxCount / total) * 100);
-
-        // Update the chart
-        sourceChart.data.datasets[0].data = [gdriveCount, dropboxCount];
-        sourceChart.update();
-
-        // Update the badges with new colors
-        document.getElementById(
-          "gdrive-badge"
-        ).textContent = `Google Drive: ${gdrivePercentage}%`;
-        document.getElementById("gdrive-badge").style.backgroundColor =
-          "#3f8cff";
-
-        document.getElementById(
-          "dropbox-badge"
-        ).textContent = `Dropbox: ${dropboxPercentage}%`;
-        document.getElementById("dropbox-badge").style.backgroundColor =
-          "#04d9ff";
-        document.getElementById("dropbox-badge").style.color = "#212529"; // Darker text
       }
 
       // Fetch and update statistics
@@ -2051,53 +2030,57 @@
         const typeChartGDrive = document.getElementById("typeChartGDrive");
         const typeChartDropbox = document.getElementById("typeChartDropbox");
 
-        if (typeChartAll) {
-          typeChartAll.addEventListener("click", function () {
-            typeChartFilter = "all";
-            setActiveTypeChartButton(this);
-            updateTypeChart(typeChartFilter);
-          });
-        }
-
-        if (typeChartGDrive) {
-          typeChartGDrive.addEventListener("click", function () {
-            typeChartFilter = "gdrive";
-            setActiveTypeChartButton(this);
-            updateTypeChart(typeChartFilter);
-          });
-        }
-
-        if (typeChartDropbox) {
-          typeChartDropbox.addEventListener("click", function () {
-            typeChartFilter = "dropbox";
-            setActiveTypeChartButton(this);
-            updateTypeChart(typeChartFilter);
-          });
-        }
       });
+ // Add this function before the updateTable function
+      function formatOwner(owner, log) {
+        // First check if owner is directly provided
+        if (owner) {
+          if (typeof owner === "object") {
+            // Don't show "unknown@example.com" emails
+            if (owner.email && owner.email.includes("unknown@example.com")) {
+              return owner.name || "Unknown Owner";
+            }
 
-      // Set active button for chart filters
-      function setActiveTypeChartButton(button) {
-        // Remove active class from all buttons
-        document
-          .querySelectorAll(
-            "#typeChartAll, #typeChartGDrive, #typeChartDropbox"
-          )
-          .forEach((btn) => btn.classList.remove("active"));
+            return `${owner.name || "Unknown Owner"}${
+              owner.email ? ` (${owner.email})` : ""
+            }`;
+          }
 
-        // Add active class to selected button
-        button.classList.add("active");
-      }
+          // Don't show "unknown@example.com" emails
+          if (
+            typeof owner === "string" &&
+            owner.includes("unknown@example.com")
+          ) {
+            return "Unknown Owner";
+          }
 
-      // Add this function before the updateTable function
-      function formatOwner(owner) {
-        if (!owner) return "Unknown Owner";
-        if (typeof owner === "object") {
-          return `${owner.name || "Unknown Owner"}${
-            owner.email ? ` (${owner.email})` : ""
-          }`;
+          return owner;
         }
-        return owner;
+
+        // If no direct owner, try to find it in the log details
+        if (log) {
+          const details = log.details || {};
+
+          // Try last_modified_by first
+          const lastModifiedBy =
+            details.last_modified_by || details.modified_by || {};
+          if (lastModifiedBy.emailAddress || lastModifiedBy.email) {
+            return `${
+              lastModifiedBy.displayName || lastModifiedBy.name || "Unknown"
+            } (${lastModifiedBy.emailAddress || lastModifiedBy.email})`;
+          }
+
+          // Try permissions to find an owner
+          const permissions = details.permissions || [];
+          const ownerPerm = permissions.find((p) => p.role === "owner");
+          if (ownerPerm) {
+            return `${ownerPerm.displayName || "Unknown"} (${
+              ownerPerm.emailAddress || ""
+            })`;
+          }
+        }
+
+        return "Unknown Owner";
       }
 
       // Initial update

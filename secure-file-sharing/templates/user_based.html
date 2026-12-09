@@ -322,6 +322,12 @@
         <li class="nav-item">
           <a class="nav-link active" href="/user-based">User Based</a>
         </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/sensitive_files">Sensitive Files</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/blocked-users">Blocked Users</a>
+        </li>
       </ul>
 
       <!-- Source Filter -->
@@ -630,15 +636,16 @@
 
         // Set up dimensions
         const margin = { top: 20, right: 90, bottom: 30, left: 90 };
-        const width = 960 - margin.left - margin.right;
+        const width = 1200 - margin.left - margin.right;
         const height = 800 - margin.top - margin.bottom;
 
-        // Create SVG container
+        // Create SVG container (make horizontally scrollable)
         const svg = d3
           .select("#tree")
           .append("svg")
           .attr("width", width + margin.left + margin.right)
           .attr("height", height + margin.top + margin.bottom)
+          .style("overflow-x", "auto")
           .append("g")
           .attr("transform", `translate(${margin.left},${margin.top})`);
 
@@ -649,14 +656,7 @@
         const root = d3.hierarchy(data);
         const treeData = tree(root);
 
-        // Create tooltip
-        const tooltip = d3
-          .select("body")
-          .append("div")
-          .attr("class", "tooltip")
-          .style("opacity", 0);
-
-        // Add links
+        // Add links (arrows)
         svg
           .selectAll(".link")
           .data(treeData.links())
@@ -669,9 +669,38 @@
               .linkHorizontal()
               .x((d) => d.y)
               .y((d) => d.x)
-          );
+          )
+          .attr("stroke", (d) => {
+            // Color arrows by target node type
+            const access =
+              d.target.data.access || d.target.data.name.toLowerCase();
+            if (access === "owner" || access === "owned files")
+              return "#d32f2f";
+            if (access === "writer" || access === "can edit") return "#388e3c";
+            if (access === "commenter" || access === "can comment")
+              return "#ffa000";
+            if (access === "reader" || access === "can view") return "#1976d2";
+            return "#64b5f6";
+          })
+          .attr("stroke-width", 4)
+          .attr("marker-end", "url(#arrowhead)");
 
-        // Add nodes
+        // Add arrowhead marker
+        svg
+          .append("defs")
+          .append("marker")
+          .attr("id", "arrowhead")
+          .attr("viewBox", "0 -5 10 10")
+          .attr("refX", 18)
+          .attr("refY", 0)
+          .attr("markerWidth", 8)
+          .attr("markerHeight", 8)
+          .attr("orient", "auto")
+          .append("path")
+          .attr("d", "M0,-5L10,0L0,5")
+          .attr("fill", "#64b5f6");
+
+        // Add nodes as rounded rectangles
         const node = svg
           .selectAll(".node")
           .data(treeData.descendants())
@@ -679,9 +708,8 @@
           .append("g")
           .attr("class", (d) => {
             let nodeClass = "node";
-            if (d.depth === 0) {
-              nodeClass += " node-user";
-            } else if (d.depth === 1) {
+            if (d.depth === 0) nodeClass += " node-user";
+            else if (d.depth === 1) {
               if (d.data.name === "Owned Files") nodeClass += " node-owner";
               else if (d.data.name === "Can Edit") nodeClass += " node-writer";
               else if (d.data.name === "Can Comment")
@@ -694,51 +722,54 @@
           })
           .attr("transform", (d) => `translate(${d.y},${d.x})`);
 
-        // Add circles to nodes with different sizes based on depth
-        node.append("circle").attr("r", (d) => {
-          if (d.depth === 0) return 12; // Main user node
-          if (d.depth === 1) return 8; // Category nodes
-          return 6; // File nodes
-        });
+        // Node box colors
+        function getNodeColor(d) {
+          if (d.depth === 0) return "#2c2c2c";
+          if (d.data.name === "Owned Files") return "#d32f2f";
+          if (d.data.name === "Can Edit") return "#388e3c";
+          if (d.data.name === "Can Comment") return "#ffa000";
+          if (d.data.name === "Can View") return "#1976d2";
+          if (d.data.access === "owner") return "#d32f2f";
+          if (d.data.access === "writer") return "#388e3c";
+          if (d.data.access === "commenter") return "#ffa000";
+          if (d.data.access === "reader") return "#1976d2";
+          return "#424242";
+        }
 
-        // Add labels to nodes
+        // Add rounded rectangles for nodes
+        node
+          .append("rect")
+          .attr("x", -70)
+          .attr("y", -18)
+          .attr("rx", 12)
+          .attr("ry", 12)
+          .attr("width", 140)
+          .attr("height", 36)
+          .attr("fill", getNodeColor)
+          .attr("stroke", "#e0e0e0")
+          .attr("stroke-width", 2)
+          .attr("filter", "drop-shadow(0px 2px 6px rgba(0,0,0,0.3))");
+
+        // Add labels (file/user names) with wrapping
         node
           .append("text")
           .attr("dy", ".35em")
-          .attr("x", (d) => (d.depth === 0 ? -13 : d.children ? -10 : 10))
-          .attr("text-anchor", (d) =>
-            d.depth === 0 ? "end" : d.children ? "end" : "start"
-          )
+          .attr("text-anchor", "middle")
+          .attr("font-size", 14)
+          .attr("fill", "#fff")
+          .attr("x", 0)
+          .attr("y", 0)
+          .style("font-weight", (d) => (d.depth === 0 ? "bold" : "normal"))
           .text((d) => d.data.name)
-          .style("fill-opacity", 0.9);
-
-        // Add tooltips
-        node
-          .on("mouseover", function (event, d) {
-            if (d.data.type === "file") {
-              tooltip.transition().duration(200).style("opacity", 0.9);
-              tooltip
-                .html(
-                  `
-              <strong>${d.data.name}</strong><br/>
-              Source: ${d.data.source}<br/>
-              ${d.data.path ? `Path: ${d.data.path}` : ""}
-            `
-                )
-                .style("left", event.pageX + 10 + "px")
-                .style("top", event.pageY - 28 + "px");
+          .each(function (d) {
+            // Wrap text if too long
+            const self = d3.select(this);
+            let text = self.text();
+            if (text.length > 18) {
+              self.text(text.slice(0, 16) + "...");
+              self.append("title").text(text);
             }
-          })
-          .on("mouseout", function (d) {
-            tooltip.transition().duration(500).style("opacity", 0);
           });
-
-        // Center the visualization
-        const treeWidth = width + margin.left + margin.right;
-        const treeHeight = height + margin.top + margin.bottom;
-        d3.select("#tree svg")
-          .attr("viewBox", `0 0 ${treeWidth} ${treeHeight}`)
-          .attr("preserveAspectRatio", "xMidYMid meet");
       }
     </script>
   </body>
